@@ -1,5 +1,9 @@
 """Shared helpers for the Cycles scenes."""
-import bpy, math, sys, os
+import math
+import os
+import sys
+
+import bpy
 import numpy as np
 from mathutils import Vector
 

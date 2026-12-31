@@ -10,6 +10,7 @@ s = fresh(W, H, 96, transparent=True, look="AgX - Medium High Contrast" if view 
 s.cycles.transparent_max_bounces = 160
 s.cycles.max_bounces = 6
 import random
+
 random.seed(5)
 TAU = math.pi * 2
 IS_RAY = view == "ray"
