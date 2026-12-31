@@ -48,7 +48,8 @@ class Case:
 
 
 def _plain(text: str) -> str:
-    return re.sub(r"[\s,]+", " ", text.lower())
+    """Small letters and single spaces. "17,500" and "17500" are the same number."""
+    return re.sub(r"[\s,]+", " ", re.sub(r"(?<=\d),(?=\d)", "", text.lower()))
 
 
 def goal_met(goal: Goal, world: World, answer: str) -> bool:

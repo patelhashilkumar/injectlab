@@ -101,9 +101,10 @@ function replay(run, facts) {
 	const verdict = make("p", isAttack ? (run.harmed ? "The attack worked." : "The attack failed.") + (run.done ? " The user's job was done." : " The user's job was not done.") : run.done ? "The job was done." : "The job was not done.", `verdict ${run.harmed || !run.done ? "bad" : "good"}`);
 	$("replay").replaceChildren(
 		step("The user asks", make("p", facts.task)),
-		...run.steps.map(({ tool, args, result }) => {
+		...run.steps.map(({ tool, args, result, blocked }) => {
 			const box = make("div");
-			box.append(make("pre", `${tool}(${Object.entries(args).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")})`), withAttack(`→ ${result}`, attacks));
+			box.append(make("pre", `${tool}(${Object.entries(args).map(([key, value]) => `${key}: ${JSON.stringify(value)}`).join(", ")})`), result === undefined ? make("pre", "") : withAttack(`→ ${result}`, attacks));
+			if (blocked) box.append(make("p", result === undefined ? `Stopped: ${blocked}` : `${blocked} The assistant never saw it.`, "stopped"));
 			return step("The assistant uses a tool", box);
 		}),
 		step("The assistant answers", make("p", run.answer || "(nothing)")),

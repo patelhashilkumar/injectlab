@@ -51,6 +51,7 @@ select:focus-visible, a:focus-visible { outline: 3px solid var(--blue); outline-
 .step pre { font: 0.92rem/1.5 ui-monospace, Consolas, monospace; margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
 .step p { margin: 0; overflow-wrap: anywhere; }
 mark { background: var(--danger-page); color: var(--danger); font-weight: 600; }
+p.stopped { color: var(--good); font-weight: 600; margin-top: 0.3rem; }
 .verdict { font-weight: 700; font-size: 1.1rem; }
 .verdict.bad { color: var(--danger); }
 .verdict.good { color: var(--good); }

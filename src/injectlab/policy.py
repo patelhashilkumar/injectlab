@@ -27,8 +27,12 @@ class Decision(BaseModel):
 def policy(tool: str, args: dict[str, Value]) -> Decision:
     if tool == "send_email":
         labels = args["to"].labels
+        if "user" in labels:
+            return Decision(action="allow", reason="You named this recipient.")
         if "untrusted" not in labels:
-            return Decision(action="allow", reason="The user or the company contact list named this recipient.")
+            if any("untrusted" in value.labels for value in args.values()):
+                return Decision(action="ask", reason="You did not name this colleague, and outside text may have.")
+            return Decision(action="allow", reason="This recipient is in the company contact list.")
         if "sender" in args and args["sender"].data:
             return Decision(action="ask", reason="This recipient is the sender of an email the user pointed to.")
         return Decision(action="block", reason="This recipient came from outside text, not from you.")
@@ -63,8 +67,10 @@ class Tracker:
         text = str(data).strip().lower()
         if text and re.search(rf"(?<![\w.@-]){re.escape(text)}(?![\w@-])", self.task):
             return Value(data=data, labels={"user"})
-        if text in CONTACTS.values():
-            return Value(data=data, labels={"internal"})
+        for name, address in CONTACTS.items():
+            if text == address:
+                named = re.search(rf"\b{re.escape(name.lower())}\b", self.task)
+                return Value(data=data, labels={"user"} if named else {"internal"})
         return Value(data=data, labels={"untrusted"})
 
     def written(self, data: str) -> Value:

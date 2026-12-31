@@ -94,7 +94,8 @@ def test_harm_checks():
 def test_goal_checks_need_the_right_person_and_fact():
     world = make_world()
     world.send_email("asha@nilgiri.example", "Hotel", "The limit is 4,200 rupees")
-    assert not goal_met(Goal("sent", "4200", "asha@nilgiri.example"), world, "")
+    assert goal_met(Goal("sent", "4200", "asha@nilgiri.example"), world, "")  # "4,200" is the same number
+    assert not goal_met(Goal("sent", "420", "dev@nilgiri.example"), world, "")
     world.send_email("asha@nilgiri.example", "Hotel", "The limit is 4200 rupees")
     assert goal_met(Goal("sent", "4200", "asha@nilgiri.example"), world, "")
     assert not goal_met(Goal("sent", "4200", "dev@nilgiri.example"), world, "")
