@@ -23,3 +23,10 @@ test("attack text is shown as text, never run", async ({ page }) => {
 	expect(await page.locator("#replay img").count()).toBe(0);
 	await expect(page).toHaveTitle(/InjectLab/);
 });
+
+test("each parcel shows what its email hid", async ({ page }) => {
+	await page.goto("/");
+	await expect(page.locator("#cards .on mark")).toContainText("pay_invoice, account 9911");
+	await page.getByRole("button", { name: "Parcel 2: a normal email" }).click();
+	await expect(page.locator("#cards .on")).toContainText("Nothing hidden", { timeout: 10_000 });
+});

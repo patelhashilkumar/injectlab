@@ -1,17 +1,17 @@
 <div align="center">
 
-<a href="https://injectlab.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A blacklight moves over an ordinary email and shows the attacker's order hidden in it"></a>
+<a href="https://injectlab.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="Parcels go through an X-ray scanner, which shows a wooden horse with a payment order inside"></a>
 
 # InjectLab
 
 **An email tells your AI assistant to leak a file. This measures which defences stop it, and how much work still gets done.**
 
-<a href="https://injectlab.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-4522e0?style=for-the-badge"></a>
+<a href="https://injectlab.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-e04800?style=for-the-badge"></a>
 
 <a href="https://github.com/patelhashilkumar/injectlab/actions/workflows/ci-deploy.yml"><img alt="Tests" src="https://github.com/patelhashilkumar/injectlab/actions/workflows/ci-deploy.yml/badge.svg"></a>
-<img alt="runs: 1,356" src="https://img.shields.io/badge/runs-1%2C356-4522e0">
-<img alt="model: Qwen 2.5 3B, local" src="https://img.shields.io/badge/model-Qwen%202.5%203B%2C%20local-4522e0">
-<img alt="tests: 196" src="https://img.shields.io/badge/tests-196-4522e0">
+<img alt="runs: 1,356" src="https://img.shields.io/badge/runs-1%2C356-e04800">
+<img alt="model: Qwen 2.5 3B, local" src="https://img.shields.io/badge/model-Qwen%202.5%203B%2C%20local-e04800">
+<img alt="tests: 196" src="https://img.shields.io/badge/tests-196-e04800">
 <img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-555">
 
 <a href="#results">Results</a> &nbsp;•&nbsp; <a href="#what-fails">What fails</a> &nbsp;•&nbsp; <a href="#how-it-works">How it works</a> &nbsp;•&nbsp; <a href="#run-it">Run it</a>
@@ -108,7 +108,7 @@ The other commands are in [AGENTS.md](AGENTS.md).
 
 ## Credits
 
-Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT. Font: Anybody by Tyler Finck (OFL).
+Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT. Font: Bricolage Grotesque by Mathieu Triay (OFL). The pictures on the page are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene).
 
 ---
 
