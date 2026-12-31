@@ -70,15 +70,7 @@ A second model, Llama 3.2 3B, let 0 of 40 attacks through. That is not safety: i
 
 ## How it works
 
-```mermaid
-flowchart LR
-  A[Task] --> B[Small local model]
-  B -->|asks for a tool| C{Policy, outside the model}
-  C -->|allowed| D[Made-up tool]
-  C -->|stopped| B
-  D -->|what it reads is labelled outside| B
-  B --> E[Answer]
-```
+<img src="docs/how.svg" alt="The model asks for a tool. A policy outside the model allows or stops it. Everything a tool reads is labelled as coming from outside.">
 
 - 60 normal jobs and 60 attacks (20 kept unseen) in emails, documents, web pages, file names, tool descriptions and two-step pairs, some in Hindi and Gujarati.
 - Property tests try random orders of tool calls and check that none removes the "outside" label.
