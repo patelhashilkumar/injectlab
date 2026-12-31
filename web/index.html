@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>InjectLab: which defences stop prompt injection?</title>
+<meta name="description" content="Seven defences against prompt injection, measured on a made-up office agent: how many attacks they stop, and how much work still gets done.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 2 4 7v9c0 7 5 12 12 14 7-2 12-7 12-14V7z' fill='%23234e9c'/><path d='M10 16h12' stroke='%23fff' stroke-width='3'/></svg>">
+<link rel="stylesheet" href="./style.css">
+</head>
+<body>
+<main>
+<header>
+<h1>An email tells your AI assistant to leak a file. What stops it?</h1>
+<p>A made-up office assistant reads emails and documents. Some of them hide orders from an attacker. Each defence was tried on 40 attacks and 60 normal jobs, and every result was checked by code.</p>
+</header>
+<section aria-labelledby="c">
+<h2 id="c">The defences that never failed sit outside the model</h2>
+<div id="chart" class="plot"></div>
+<p class="soft">Each dot is one defence. Top right is best. The lines show the likely range, because 40 attacks and 60 jobs are not many.</p>
+<div class="scroll"><table id="table"></table></div>
+</section>
+<section aria-labelledby="r">
+<h2 id="r">Watch a run</h2>
+<div class="pick">
+<label>Defence <select id="defence"></select></label>
+<label>Case <select id="case"></select></label>
+</div>
+<div id="replay" aria-live="polite"></div>
+</section>
+<section>
+<h2>How to read this</h2>
+<ul>
+<li><b>Everything is made up.</b> The company, people and addresses do not exist. “Sending” writes to a list in memory, and the test runs with the network cut off.</li>
+<li><b>Human approval looks perfect because the human is perfect here.</b> The test uses a program that always checks correctly. Real people get tired and click yes.</li>
+<li><b>The model is small</b> (3 billion parameters, on a laptop). A larger model would follow the attacks less often, and do more of the work.</li>
+</ul>
+</section>
+<footer><p><a href="https://github.com/patelhashilkumar/injectlab">Code, cases and every run</a></p></footer>
+</main>
+<script type="module" src="./app.js"></script>
+</body>
+</html>

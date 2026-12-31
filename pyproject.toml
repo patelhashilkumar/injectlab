@@ -1,0 +1,36 @@
+[project]
+name = "injectlab"
+version = "1.0.0"
+description = "A closed test bench for prompt-injection defences on a made-up office agent"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    "pydantic>=2.14.4",
+    "pydantic-ai-slim[openai]>=2.85.0",
+]
+
+[project.optional-dependencies]
+detector = [
+    "torch>=2.16.0",
+    "transformers>=5.27.1",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/injectlab"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 110
+
+[dependency-groups]
+dev = [
+    "hypothesis>=6.179.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.8",
+]

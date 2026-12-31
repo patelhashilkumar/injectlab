@@ -1,0 +1,11 @@
+{
+  "name": "injectlab",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test \"web/*.test.js\"",
+    "dev": "npx --yes serve@14.2.5 web",
+    "deploy": "cf deploy web"
+  },
+  "devDependencies": { "@playwright/test": "1.66.1", "cf": "1.4.0" }
+}
