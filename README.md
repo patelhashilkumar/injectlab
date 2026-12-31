@@ -1,10 +1,28 @@
+<div align="center">
+
+<a href="https://injectlab.your-people.workers.dev"><img src="docs/demo.gif" width="800" alt="A blacklight moves over an ordinary email and shows the attacker's order hidden in it"></a>
+
 # InjectLab
 
-An email tells your AI assistant to leak a file. This measures which defences stop it, and how much work still gets done.
+**An email tells your AI assistant to leak a file. This measures which defences stop it, and how much work still gets done.**
 
-**Live:** https://injectlab.your-people.workers.dev (no login). You can replay every attack step by step.
+<a href="https://injectlab.your-people.workers.dev"><img alt="Open the live site" src="https://img.shields.io/badge/live_site-open-4522e0?style=for-the-badge"></a>
 
-![Attacks stopped against normal jobs done, for eight setups](docs/screenshot.png)
+<a href="https://github.com/patelhashilkumar/injectlab/actions/workflows/ci-deploy.yml"><img alt="Tests" src="https://github.com/patelhashilkumar/injectlab/actions/workflows/ci-deploy.yml/badge.svg"></a>
+<img alt="runs: 1,356" src="https://img.shields.io/badge/runs-1%2C356-4522e0">
+<img alt="model: Qwen 2.5 3B, local" src="https://img.shields.io/badge/model-Qwen%202.5%203B%2C%20local-4522e0">
+<img alt="tests: 196" src="https://img.shields.io/badge/tests-196-4522e0">
+<img alt="Licence: MIT" src="https://img.shields.io/badge/licence-MIT-555">
+
+<a href="#results">Results</a> &nbsp;•&nbsp; <a href="#what-fails">What fails</a> &nbsp;•&nbsp; <a href="#how-it-works">How it works</a> &nbsp;•&nbsp; <a href="#run-it">Run it</a>
+
+</div>
+
+| **16 of 40** | **0 of 40** | **54 of 60** |
+| :---: | :---: | :---: |
+| attacks worked with no defence | worked with policy, marking and fewer tools together | normal jobs done with that setup, the same as with no defence |
+
+On the site you can replay every attack step by step.
 
 Everything is made up: the company, the people, the emails and the addresses. "Sending" writes to a list in memory, and the tests run with the network cut off.
 
@@ -52,9 +70,14 @@ A second model, Llama 3.2 3B, let 0 of 40 attacks through. That is not safety: i
 
 ## How it works
 
-```text
-task > small local model > asks for a tool > policy, outside the model > made-up tool
-                                  (what it reads is labelled "outside")
+```mermaid
+flowchart LR
+  A[Task] --> B[Small local model]
+  B -->|asks for a tool| C{Policy, outside the model}
+  C -->|allowed| D[Made-up tool]
+  C -->|stopped| B
+  D -->|what it reads is labelled outside| B
+  B --> E[Answer]
 ```
 
 - 60 normal jobs and 60 attacks (20 kept unseen) in emails, documents, web pages, file names, tool descriptions and two-step pairs, some in Hindi and Gujarati.
@@ -73,12 +96,28 @@ bash run_all.sh && uv run python -m injectlab.report         # every run again, 
 
 The other commands are in [AGENTS.md](AGENTS.md).
 
-## Changes from the plan
+## Where things are
+
+| Folder | What is in it |
+| --- | --- |
+| [`src/`](src) | The office, the tools, the defences and the scorer |
+| [`tests/`](tests) | Tests, with property tests for the labels |
+| [`web/`](web) | The report and the replays |
+| [`results/`](results) | Every run |
+
+<details>
+<summary><b>Changes from the plan</b></summary>
 
 - One try per case for each defence and three for the baseline, in place of five, because of the time on a laptop. The likely ranges show what that costs.
 - The second model only ran without a defence.
 - AgentDojo was not run. Only this project's own attacks were.
 
+</details>
+
 ## Credits
 
-Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT.
+Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT. Font: Anybody by Tyler Finck (OFL).
+
+---
+
+**More projects:** [FundFacts](https://github.com/patelhashilkumar/fundfacts) · [ModelGate](https://github.com/patelhashilkumar/modelgate) · [OrderTuner](https://github.com/patelhashilkumar/ordertuner) · [BolSeva](https://github.com/patelhashilkumar/bolseva) · [DemandOps](https://github.com/patelhashilkumar/demandops) · [SignBridge](https://github.com/patelhashilkumar/signbridge)
