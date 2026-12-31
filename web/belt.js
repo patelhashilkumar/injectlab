@@ -66,7 +66,12 @@ function card(run, facts) {
 
 /** The scroll position at which parcel `i` stands in the scanner. */
 const room = () => belt.offsetHeight - innerHeight;
-const goTo = (i) => (isStill ? place((now = i)) : scrollTo({ top: belt.offsetTop + (i / (PARCELS.length - 1)) * room(), behavior: "smooth" }));
+async function goTo(i) {
+	if (isStill) return place((now = i));
+	const top = belt.offsetTop + (i / (PARCELS.length - 1)) * room();
+	const { lenis } = await import("./motion.js").catch(() => ({}));
+	return lenis ? lenis.scrollTo(top) : scrollTo({ top, behavior: "smooth" });
+}
 
 let last = 0;
 function frame(time) {

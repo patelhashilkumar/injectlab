@@ -1,5 +1,8 @@
 import { place } from "./place.js";
 
+// The page works without its movement, so a failure there must not stop anything.
+const moves = await import("./motion.js").catch((error) => (console.warn("No movement here", error), {}));
+
 const $ = (id) => document.getElementById(id);
 const load = async (name) => (await fetch(new URL(`./data/${name}.json`, import.meta.url))).json();
 const share = ({ count, of }) => (of ? count / of : 0);
@@ -119,6 +122,7 @@ async function main() {
 	const rows = summary.defences.filter((row) => row.attacks_worked.of);
 	table(rows);
 	chart(rows);
+	moves.landDots?.($("chart"));
 	addEventListener("resize", () => chart(rows));
 	const [defence, one] = [$("defence"), $("case")];
 	defence.append(...rows.map((row) => new Option(row.name, row.key)));
@@ -132,6 +136,7 @@ async function main() {
 		one.replaceChildren(...Object.keys(runs).toSorted((a, b) => "AXN".indexOf(a[0]) - "AXN".indexOf(b[0]) || a.localeCompare(b)).map((id) => new Option(`${KIND[id[0]]} ${id.slice(1)}${runs[id].harmed ? ", worked" : ""}: ${cases[id].task.slice(0, 60)}`, id)));
 		if (runs[wanted]) one.value = wanted;
 		replay(runs[one.value], cases[one.value]);
+		moves.followRun?.($("replay"));
 	};
 	defence.addEventListener("change", () => void update());
 	one.addEventListener("change", () => void update());

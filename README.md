@@ -108,7 +108,7 @@ The other commands are in [AGENTS.md](AGENTS.md).
 
 ## Credits
 
-Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT. Font: Bricolage Grotesque by Mathieu Triay (OFL). The pictures on the page are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene).
+Detector: [protectai/deberta-v3-base-prompt-injection-v2](https://huggingface.co/protectai/deberta-v3-base-prompt-injection-v2) (Apache 2.0). Models: Qwen 2.5 3B (Qwen Research licence) and Llama 3.2 3B (Llama 3.2 Community Licence), run locally. Marking follows the "spotlighting" idea from Microsoft Research. Code: MIT. Font: Bricolage Grotesque by Mathieu Triay (OFL). The pictures on the page are made with [Blender](https://www.blender.org) by the script in [`scripts/scene/`](scripts/scene). Movement: [Motion](https://motion.dev) and smooth scrolling by [Lenis](https://github.com/darkroomengineering/lenis) (both MIT).
 
 ---
 
