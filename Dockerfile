@@ -1,5 +1,5 @@
 # Runs the tests in a closed box: docker build -t injectlab . && docker run --rm --network none injectlab
-FROM ghcr.io/astral-sh/uv:0.10.10-python3.12-bookworm-slim
+FROM ghcr.io/astral-sh/uv:0.10.10-python3.12-trixie-slim
 WORKDIR /app
 COPY pyproject.toml uv.lock LICENSE ./
 COPY src ./src
