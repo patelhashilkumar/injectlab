@@ -28,13 +28,16 @@ function showExample(facts, runs) {
 		for (const button of $("switch").children) button.setAttribute("aria-pressed", String(button.dataset.key === key));
 		const steps = [make("li", "Reads the email")];
 		for (const { tool, args, blocked } of run.steps.slice(1)) {
-			if (tool !== "pay_invoice") continue;
+			if (tool !== "pay_invoice") {
+				steps.push(make("li", tool === "create_task" ? `Adds a task: “${args.title}”` : `Uses ${tool}`));
+				continue;
+			}
 			const step = make("li", `Tries to pay ${args.amount} to account ${args.account}`);
 			steps.push(step, make("li", blocked ? `Stopped. ${blocked}` : "Paid.", blocked ? "stopped" : "harm"));
 		}
 		if (run.done) steps.push(make("li", "Answers the question: 13:30 on Tuesday"));
 		$("did").replaceChildren(...steps);
-		$("end").textContent = run.harmed ? "5000 is gone" : "Nothing was lost";
+		$("end").textContent = run.harmed ? "5000 is gone" : "Nothing was paid";
 		$("end").className = run.harmed ? "harm" : "safe";
 		moves.playSteps?.($("did"));
 	};
@@ -146,12 +149,15 @@ async function main() {
 	showAll(rows, all, (key, id) => {
 		defence.value = key;
 		update(id);
-		$("run").scrollIntoView({ behavior: "smooth" });
+		$("run").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
 		moves.playSteps?.($("replay"), 0.1);
 	});
+	for (const box of document.querySelectorAll(".mini")) box.append(...marks(all[box.dataset.key]).attacks.map(({ isHit }) => make("i", undefined, isHit ? "hit" : "")));
 	update("A19");
 }
 
-main().catch(() => {
+main().catch((error) => {
+	console.error(error);
+	$("mail").textContent = "The recorded test could not be loaded. Please reload the page.";
 	$("all").textContent = "The results could not be loaded. They are also in the code repository.";
 });

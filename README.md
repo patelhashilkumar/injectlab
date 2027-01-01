@@ -45,8 +45,8 @@ Qwen 2.5 3B on a laptop, 40 attacks and 60 normal jobs, one try each. Code check
 
 What I take from it:
 
-- **Asking the model nicely is the worst defence.** A better prompt let 9 attacks through and cost 11 normal jobs.
-- **Giving the assistant fewer tools is the best bargain.** It is a few lines of plain code. It stopped most attacks and cost no normal jobs.
+- **Asking the model nicely is the worst defence.** A better prompt let 9 attacks through, and 11 fewer normal jobs were done.
+- **Giving the assistant fewer tools is the best bargain.** It is a few lines of plain code. It stopped most attacks, and the number of normal jobs done did not fall.
 - **The rules that never failed sit outside the model.** Text from an email carries a label. Labelled text can never add a recipient outside the company or start a payment, and when it may have picked a colleague, the user is asked. So even a fooled model needs a second mistake to do harm.
 
 ### Attacks written later
