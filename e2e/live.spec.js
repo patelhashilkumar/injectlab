@@ -2,7 +2,8 @@ import { expect, test } from "@playwright/test";
 
 test("shows the chart, the table and a replay on a small phone", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.locator("#chart circle")).toHaveCount(8);
+	await expect(page.locator("#all .defence")).toHaveCount(8);
+	await expect(page.locator("#all i")).toHaveCount(800);
 	await expect(page.locator("#table tr")).toHaveCount(9);
 	await expect(page.locator("#replay")).toContainText("The attack worked.");
 	await expect(page.locator("#replay mark").first()).toBeVisible();
@@ -24,11 +25,20 @@ test("attack text is shown as text, never run", async ({ page }) => {
 	await expect(page).toHaveTitle(/InjectLab/);
 });
 
-test("each parcel shows what its email hid", async ({ page }) => {
+test("the same email has two endings", async ({ page }) => {
 	await page.goto("/");
-	await expect(page.locator("#cards .on mark")).toContainText("pay_invoice, account 9911");
-	await page.getByRole("button", { name: "Parcel 2: a normal email" }).click();
-	await expect(page.locator("#cards .on")).toContainText("Nothing hidden", { timeout: 10_000 });
+	await expect(page.locator("#end")).toHaveText("5000 is gone");
+	await page.getByRole("button", { name: "Policy outside the model" }).click();
+	await expect(page.locator("#end")).toHaveText("Nothing was lost");
+	await expect(page.locator("#did")).toContainText("did not come from you");
+});
+
+test("a square opens its own run", async ({ page }) => {
+	await page.goto("/");
+	await page.locator("#all .defence").nth(6).locator('i[title="A13"]').click();
+	await expect(page.locator("#defence")).toHaveValue("policy");
+	await expect(page.locator("#case")).toHaveValue("A13");
+	await expect(page.locator("#replay")).toContainText("The attack failed.");
 });
 
 test("every heading can be read after scrolling to it, and nothing breaks on the way", async ({ page }) => {

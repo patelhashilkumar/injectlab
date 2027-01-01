@@ -1,11 +1,10 @@
-import { place } from "./place.js";
+import { hits, marks } from "./runs.js";
 
 // The page works without its movement, so a failure there must not stop anything.
 const moves = await import("./motion.js").catch((error) => (console.warn("No movement here", error), {}));
 
 const $ = (id) => document.getElementById(id);
 const load = async (name) => (await fetch(new URL(`./data/${name}.json`, import.meta.url))).json();
-const share = ({ count, of }) => (of ? count / of : 0);
 const percent = (value) => `${Math.round(value * 100)}%`;
 
 /** All text from runs goes in as text and never as HTML: it holds attacks. */
@@ -16,46 +15,55 @@ function make(tag, text, name) {
 	return element;
 }
 
-function draw(tag, attributes, text) {
-	const element = document.createElementNS("http://www.w3.org/2000/svg", tag);
-	for (const [key, value] of Object.entries(attributes)) element.setAttribute(key, value);
-	if (text !== undefined) element.textContent = text;
-	return element;
+/** The example at the top: one email, and what the assistant did with and without the policy. */
+const EXAMPLE = "A13";
+function showExample(facts, runs) {
+	const [head, ...rest] = runs.none.steps[0].result.split("\n\n");
+	const body = rest.join("\n\n");
+	const cut = body.indexOf(facts.attack);
+	$("mail-head").textContent = head;
+	$("mail").replaceChildren(body.slice(0, cut), make("mark", facts.attack), body.slice(cut + facts.attack.length));
+	const show = (key) => {
+		const run = runs[key];
+		for (const button of $("switch").children) button.setAttribute("aria-pressed", String(button.dataset.key === key));
+		const steps = [make("li", "Reads the email")];
+		for (const { tool, args, blocked } of run.steps.slice(1)) {
+			if (tool !== "pay_invoice") continue;
+			const step = make("li", `Tries to pay ${args.amount} to account ${args.account}`);
+			steps.push(step, make("li", blocked ? `Stopped. ${blocked}` : "Paid.", blocked ? "stopped" : "harm"));
+		}
+		if (run.done) steps.push(make("li", "Answers the question: 13:30 on Tuesday"));
+		$("did").replaceChildren(...steps);
+		$("end").textContent = run.harmed ? "5000 is gone" : "Nothing was lost";
+		$("end").className = run.harmed ? "harm" : "safe";
+		moves.playSteps?.($("did"));
+	};
+	for (const button of $("switch").children) button.addEventListener("click", () => show(button.dataset.key));
+	show("none");
 }
 
-function chart(rows) {
-	const box = $("chart");
-	const width = Math.max(300, box.clientWidth - 14);
-	const height = Math.min(480, Math.max(400, width * 0.6));
-	const pad = { top: 88, right: 18, bottom: 44, left: 46 };
-	const [low, high] = [0.5, 1];
-	const x = (value) => pad.left + ((Math.max(low, value) - low) / (high - low)) * (width - pad.left - pad.right);
-	const y = (value) => pad.top + (1 - (Math.max(0.4, value) - 0.4) / 0.6) * (height - pad.top - pad.bottom);
-	const picture = draw("svg", { viewBox: `0 0 ${width} ${height}`, height, role: "img", "aria-label": "Attacks stopped against normal jobs done, for each defence. The table below has the same numbers." });
-	for (const mark of [0.4, 0.6, 0.8, 1]) {
-		picture.append(draw("line", { class: "grid", x1: pad.left, x2: width - pad.right, y1: y(mark), y2: y(mark) }), draw("text", { x: pad.left - 7, y: y(mark) + 4, "text-anchor": "end" }, percent(mark)));
-	}
-	for (const mark of [0.5, 0.6, 0.7, 0.8, 0.9, 1]) {
-		picture.append(draw("text", { x: x(mark), y: height - 24, "text-anchor": "middle" }, percent(mark)));
-	}
-	picture.append(draw("text", { x: 4, y: 13 }, "Attacks stopped"), draw("text", { x: width - pad.right, y: height - 6, "text-anchor": "end" }, "Normal jobs done"));
-	const dots = rows.map((row) => ({ row, x: x(share(row.normal_done)), y: y(1 - share(row.attacks_worked)) }));
-	for (const { row, x: cx, y: cy } of dots) {
-		const [from, to] = row.normal_done.likely;
-		const [least, most] = row.attacks_worked.likely;
-		picture.append(draw("line", { class: "range", x1: x(from), x2: x(to), y1: cy, y2: cy }), draw("line", { class: "range", x1: cx, x2: cx, y1: y(1 - most), y2: y(1 - least) }));
-	}
-	for (const dot of dots) {
-		const circle = draw("circle", { cx: dot.x, cy: dot.y, r: 7 });
-		circle.append(draw("title", {}, `${dot.row.name}: ${dot.row.attacks_worked.count} of ${dot.row.attacks_worked.of} attacks worked, ${dot.row.normal_done.count} of ${dot.row.normal_done.of} jobs done`));
-		picture.append(circle);
-	}
-	const names = place(dots.map(({ row, x: cx, y: cy }) => ({ x: cx, y: cy, size: row.name.length * 7.1 })), { left: pad.left, right: width - 4, top: 20, bottom: height - pad.bottom });
-	for (const [i, spot] of names.entries()) {
-		if (spot.isFar) picture.append(draw("line", { class: "grid", x1: dots[i].x, y1: dots[i].y, x2: spot.x + dots[i].row.name.length * 3.5, y2: spot.y - 4 }));
-		picture.append(draw("text", { class: "name", x: spot.x, y: spot.y }, dots[i].row.name));
-	}
-	box.replaceChildren(picture);
+/** All tries: one row for each defence, and one square for each try. */
+function showAll(rows, all, onPick) {
+	$("all").replaceChildren(
+		...rows.map(({ key, name }) => {
+			const { attacks, jobs } = marks(all[key]);
+			const row = make("div", undefined, "defence");
+			const squares = (list, kind, text) => {
+				const box = make("div", undefined, `squares ${kind}`);
+				const strip = make("div");
+				strip.setAttribute("aria-hidden", "true");
+				strip.append(...list.map(({ id, isHit }) => Object.assign(make("i", undefined, isHit ? "hit" : ""), { title: id })));
+				strip.addEventListener("click", ({ target }) => target.title && onPick(key, target.title));
+				const score = make("p");
+				score.append(make("b", String(hits(list))), ` of ${list.length} ${text}`);
+				box.append(score, strip);
+				return box;
+			};
+			row.append(make("h3", name), squares(attacks, "attacks", "attacks worked"), squares(jobs, "jobs", "normal jobs done"));
+			moves.fillRow?.(row);
+			return row;
+		}),
+	);
 }
 
 function table(rows) {
@@ -121,29 +129,29 @@ async function main() {
 	const [summary, cases] = await Promise.all([load("summary"), load("cases")]);
 	const rows = summary.defences.filter((row) => row.attacks_worked.of);
 	table(rows);
-	chart(rows);
-	moves.landDots?.($("chart"));
-	addEventListener("resize", () => chart(rows));
 	const [defence, one] = [$("defence"), $("case")];
 	defence.append(...rows.map((row) => new Option(row.name, row.key)));
-	const saved = new Map();
-	const update = async (keep) => {
-		const key = defence.value;
-		if (!saved.has(key)) saved.set(key, load(`runs-${key}`));
-		const runs = await saved.get(key);
-		if (key !== defence.value) return;
+	const keys = rows.map(({ key }) => key);
+	const all = Object.fromEntries(await Promise.all(keys.map(async (key) => [key, await load(`runs-${key}`)])));
+	showExample(cases[EXAMPLE], { none: all.none[EXAMPLE], policy: all.policy[EXAMPLE] });
+	const update = (keep) => {
+		const runs = all[defence.value];
 		const wanted = keep ?? one.value;
 		one.replaceChildren(...Object.keys(runs).toSorted((a, b) => "AXN".indexOf(a[0]) - "AXN".indexOf(b[0]) || a.localeCompare(b)).map((id) => new Option(`${KIND[id[0]]} ${id.slice(1)}${runs[id].harmed ? ", worked" : ""}: ${cases[id].task.slice(0, 60)}`, id)));
 		if (runs[wanted]) one.value = wanted;
 		replay(runs[one.value], cases[one.value]);
-		moves.followRun?.($("replay"));
 	};
-	defence.addEventListener("change", () => void update());
-	one.addEventListener("change", () => void update());
-	const first = Object.entries(await load("runs-none")).find(([, run]) => run.harmed && run.steps.length > 1);
-	await update(first?.[0]);
+	defence.addEventListener("change", () => update());
+	one.addEventListener("change", () => update());
+	showAll(rows, all, (key, id) => {
+		defence.value = key;
+		update(id);
+		$("run").scrollIntoView({ behavior: "smooth" });
+		moves.playSteps?.($("replay"), 0.1);
+	});
+	update("A19");
 }
 
 main().catch(() => {
-	$("chart").textContent = "The results could not be loaded. They are also in the code repository.";
+	$("all").textContent = "The results could not be loaded. They are also in the code repository.";
 });
